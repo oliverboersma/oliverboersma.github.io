@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oliver Boersma</title>
+<meta name="description" content="Oliver Boersma's homepage.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #fff;
+    --fg: #1b1b1b;
+    --muted: #707070;
+    --link: #0b57d0;
+    --visited: #6a3db8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131313;
+      --fg: #e2e2e2;
+      --muted: #8e8e8e;
+      --link: #8ab4f8;
+      --visited: #c4a6f5;
+    }
+  }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 12vh 20px 8vh;
+    background: var(--bg);
+    color: var(--fg);
+    font: 19px/1.6 Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 32em;
+    margin-left: clamp(0px, 16vw - 40px, 200px);
+  }
+  h1, h2 { font-size: 1em; margin: 0; }
+  h1 { margin-bottom: 1em; }
+  h2 { margin: 2.4em 0 .6em; }
+  p { margin: 0 0 1em; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a:visited { color: var(--visited); }
+  code { font: .84em ui-monospace, Menlo, Consolas, monospace; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin-bottom: 1.3em; }
+  .when { color: var(--muted); }
+  footer { margin-top: 3em; color: var(--muted); font-size: .84em; }
+  @media (max-width: 560px) {
+    body { font-size: 18px; padding-top: 8vh; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Oliver Boersma</h1>
+
+  <p>Hi, I'm Oliver. I write software, and lately most of it has something to do with AI.</p>
+
+  <h2>Projects</h2>
+  <ul>
+    <li>
+      <a href="https://github.com/oliverboersma/AI_Hyperphantasia">AI Hyperphantasia</a> <span class="when">2026</span><br>
+      A reasoning loop for AI models, based on how people with vivid mental imagery think. The model builds a picture of the problem, looks at it several different ways, and notices when those views don't agree. It comes with a design doc, a prompt any model can follow, and a Python prototype with no dependencies.
+    </li>
+    <li>
+      <a href="https://github.com/oliverboersma/claude_chat_to_code">chat-to-code</a> <span class="when">2026</span><br>
+      Moves a claude.ai chat into Claude Code without losing context. <code>/handoff</code> writes down what the chat decided, what it ruled out, and the final code. <code>/handoff:pickup</code> checks all of that against the real repo before starting work.
+    </li>
+  </ul>
+
+  <h2>Elsewhere</h2>
+  <p>I'm <a href="https://github.com/oliverboersma">oliverboersma</a> on GitHub.</p>
+
+  <footer>Updated November 2026</footer>
+</main>
+</body>
+</html>
