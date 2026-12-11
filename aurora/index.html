@@ -3,229 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will I see the aurora tonight? · Alaska aurora outlook</title>
-<meta name="description" content="Aurora outlook for Southcentral and Interior Alaska: NOAA's geomagnetic forecasts, the moon and cloud cover, ranked night by night.">
-<meta name="color-scheme" content="dark">
+<title>Aurora forecast · Oliver Boersma</title>
+<meta name="description" content="Night-by-night aurora forecast for Kenai, Anchorage, Girdwood and Fairbanks.">
+<meta name="color-scheme" content="light dark">
 <style>
   :root {
-    color-scheme: dark;
-    --page: #070b1a;
-    --surface: #0e1428;
-    --surface-2: #141c36;
-    --ink: #eef1f7;
-    --ink-2: #9aa3b8;
-    --grid: #232b45;
-    --axis: #3a4363;
-    --ring: rgba(255,255,255,0.10);
-    --aurora: #19b884;   /* Kp and score marks; validated against --surface */
-    --cloud: #338ced;    /* cloud-cover marks */
-    --good: #0aac23;
-    --warning: #fbb315;
-    --critical: #dc3c3d;
-    --link: #8ab4f8;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #fff;
+    --fg: #1b1b1b;
+    --muted: #707070;
+    --link: #0b57d0;
+    --visited: #6a3db8;
+    --grid: #ececec;
+    --axis: #c4c4c4;
+    --kp: #008a17;
+    --cloud: #257de0;
   }
-  * { box-sizing: border-box; }
-  html { background: var(--page); }
-  body { margin: 0; color: var(--ink); font: 16px/1.55 var(--sans); -webkit-text-size-adjust: 100%; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131313;
+      --fg: #e2e2e2;
+      --muted: #8e8e8e;
+      --link: #8ab4f8;
+      --visited: #c4a6f5;
+      --grid: #262626;
+      --axis: #474747;
+      --kp: #19b884;
+      --cloud: #338ced;
+    }
+  }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 8vh 20px 8vh;
+    background: var(--bg);
+    color: var(--fg);
+    font: 19px/1.6 Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 34em;
+    margin-left: clamp(0px, 16vw - 40px, 200px);
+  }
+  h1, h2 { font-size: 1em; margin: 0; }
+  h1 { margin-bottom: 1em; }
+  h2 { margin: 2.4em 0 .6em; }
+  p { margin: 0 0 1em; }
   a { color: var(--link); text-underline-offset: .15em; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
-  .muted { color: var(--ink-2); }
-  .tabnum { font-variant-numeric: tabular-nums; }
+  a:visited { color: var(--visited); }
+  .muted { color: var(--muted); }
+  .small { font-size: .84em; }
+  .home { font-size: .84em; margin-bottom: 2em; }
+  .home a, .home a:visited { color: var(--muted); }
 
-  /* ---------- sky header (decoration, not data) ---------- */
-  .sky { position: relative; overflow: hidden; isolation: isolate;
-         background: radial-gradient(ellipse at 50% 130%, #132555 0%, #0a1030 45%, var(--page) 75%); }
-  .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
-  .ribbon { position: absolute; left: -15%; right: -15%; top: -25%; height: 75%; z-index: -1;
-            filter: blur(38px); opacity: .5; mix-blend-mode: screen; transform-origin: 50% 0;
-            animation: drift 22s ease-in-out infinite alternate; }
-  .r1 { background: linear-gradient(100deg, transparent 8%, #13c98e 28%, #45f0c0 40%, transparent 55%, #1aa37a 70%, transparent 85%); }
-  .r2 { background: linear-gradient(80deg, transparent 20%, #7c5cff 38%, transparent 52%, #2de0a8 66%, transparent 80%);
-        opacity: .35; animation-duration: 31s; animation-delay: -12s; top: -10%; }
-  .r3 { background: linear-gradient(95deg, transparent 35%, #ff5c9a 48%, transparent 58%);
-        opacity: .18; animation-duration: 40s; animation-delay: -20s; top: -5%; height: 60%; }
-  @keyframes drift {
-    from { transform: translateX(-6%) skewY(-7deg) scaleY(1); }
-    50%  { transform: translateX(2%) skewY(-3deg) scaleY(1.2); }
-    to   { transform: translateX(7%) skewY(-9deg) scaleY(.95); }
-  }
-  @media (prefers-reduced-motion: reduce) { .ribbon { animation: none; } }
-  .sky .wrap { padding-top: 28px; padding-bottom: 30px; }
-  .back { font-size: .9em; margin: 0 0 4.5em; }
-  .back a { color: var(--ink-2); text-decoration: none; }
-  .back a:hover { color: var(--ink); }
-  h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0 0 .35em; letter-spacing: -.02em; font-weight: 700; }
-  .lede { max-width: 36em; margin: 0 0 1.6em; color: #cfd6e6; font-size: 1.08em; }
+  ol { margin: 0 0 1em; padding-left: 1.4em; }
+  li { margin-bottom: .7em; }
 
-  .sites { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sites button { font: inherit; color: var(--ink); background: rgba(14,20,40,.6); border: 1px solid var(--ring);
-                  border-radius: 999px; padding: 6px 14px; cursor: pointer; backdrop-filter: blur(6px); }
-  .sites button:hover { background: rgba(30,40,70,.8); }
-  .sites button[aria-pressed="true"] { background: var(--ink); color: #0b0f1f; border-color: var(--ink); font-weight: 600; }
-  .sites button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-
-  /* ---------- cards ---------- */
-  main { padding: 26px 0 40px; display: grid; gap: 18px; }
-  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 22px 22px 20px; }
-  .card h2 { font-size: 1.05em; margin: 0 0 .2em; font-weight: 650; }
-  .card .sub { margin: 0 0 1em; color: var(--ink-2); font-size: .92em; }
-  .banner { border-radius: 12px; padding: 10px 14px; background: #2a2210; border: 1px solid #5a4614; color: #f6dc9a; font-size: .92em; }
-  .note { font-size: .88em; color: var(--ink-2); }
-  .site-note { margin: .6em 0 0; font-size: .9em; color: #cfd6e6; }
-
-  /* now */
-  .now { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: center; }
-  .hero-num { font-size: 64px; font-weight: 650; line-height: 1; letter-spacing: -.02em; }
-  .hero-label { font-size: .92em; color: var(--ink-2); margin-top: 6px; }
-  .meter { position: relative; height: 10px; border-radius: 999px; background: #1d3b3a; margin: 10px 0 26px; }
-  .meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--aurora); }
-  .meter .tick { position: absolute; top: -6px; width: 2px; height: 22px; background: var(--ink); border-radius: 1px; }
-  .meter .tick span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); white-space: nowrap;
-                      font-size: .8em; color: var(--ink-2); }
-  .meter .scale { position: absolute; top: 14px; font-size: .72em; color: var(--ink-2); }
-  .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-  .status svg { flex: none; }
-  @media (max-width: 600px) { .now { grid-template-columns: 1fr; } .hero-num { font-size: 52px; } }
-
-  /* tonight */
-  .verdict { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 4px 0 14px; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px 6px 10px;
-           font-weight: 700; font-size: 1.05em; background: var(--surface-2); border: 1px solid var(--ring); white-space: nowrap; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 16px; }
-  .fact { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
-  .fact b { display: block; font-size: 1.25em; font-weight: 650; }
-  .fact span { font-size: .85em; color: var(--ink-2); }
-  figure { margin: 0 0 14px; }
-  figcaption { font-size: .9em; color: var(--ink-2); margin: 0 0 4px; }
+  figure { margin: 1.4em 0 1em; }
+  figcaption { font-size: .84em; color: var(--muted); margin-bottom: .3em; }
   .chart { width: 100%; display: block; overflow: visible; }
-  .chart text { fill: var(--ink-2); font: 11px var(--sans); font-variant-numeric: tabular-nums; }
-  .chart .ref-label { fill: var(--ink); }
-  .hit { fill: transparent; cursor: default; }
+  .chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chart .ref { fill: var(--fg); }
+  .hit { fill: transparent; }
   .hit:focus { outline: none; }
-  .hit:focus-visible { fill: rgba(255,255,255,.06); }
-  .bar:hover, .bar.on { filter: brightness(1.25); }
 
-  /* best nights */
-  .best { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .best li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center;
-             background: var(--surface-2); border-radius: 12px; padding: 10px 14px; }
-  .best .score { font-size: 1.5em; font-weight: 650; }
-  .best .date { font-weight: 650; }
-  .best .why { font-size: .9em; color: var(--ink-2); }
-  .chip { font-size: .75em; border: 1px solid var(--ring); border-radius: 999px; padding: 2px 9px; color: var(--ink-2); white-space: nowrap; }
-  @media (max-width: 560px) { .best li { grid-template-columns: 52px 1fr; } .best .chip { grid-column: 2; justify-self: start; } }
+  details { margin: 0 0 1em; font-size: .84em; }
+  summary { cursor: pointer; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; margin-top: .5em; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 3px 14px 3px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { font-weight: normal; color: var(--muted); }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85em; color: var(--ink-2); margin: 0 0 6px; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--bg); color: var(--fg);
+         border: 1px solid var(--axis); padding: 5px 9px; font-size: 14px; line-height: 1.45; max-width: 240px; }
 
-  details { margin-top: 6px; }
-  summary { cursor: pointer; color: var(--ink-2); font-size: .9em; }
-  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: .86em; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-  th { color: var(--ink-2); font-weight: 600; }
-  .table-scroll { overflow-x: auto; }
-
-  .how ol { padding-left: 1.2em; margin: .4em 0 1em; }
-  .how li { margin-bottom: .45em; }
-
-  #tip { position: fixed; z-index: 10; pointer-events: none; background: #0b1124; border: 1px solid var(--axis);
-         border-radius: 8px; padding: 7px 10px; font-size: .86em; max-width: 260px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
-  #tip strong { font-size: 1.05em; }
-  #tip .muted { font-size: .92em; }
-
-  footer.wrap { padding-top: 10px; padding-bottom: 50px; font-size: .85em; color: var(--ink-2); }
+  footer { margin-top: 3em; color: var(--muted); font-size: .84em; }
+  footer a, footer a:visited { color: var(--muted); }
+  @media (max-width: 560px) {
+    body { font-size: 18px; padding-top: 6vh; }
+  }
 </style>
 </head>
 <body>
-<header class="sky">
-  <canvas id="stars" aria-hidden="true"></canvas>
-  <div class="ribbon r1" aria-hidden="true"></div>
-  <div class="ribbon r2" aria-hidden="true"></div>
-  <div class="ribbon r3" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="back"><a href="/">← Oliver Boersma</a></p>
-    <h1>Will I see the aurora tonight?</h1>
-    <p class="lede">NOAA's geomagnetic forecast, the moon and the clouds, rolled into one call for each night.
-      Pick a spot in Alaska.</p>
-    <div class="sites" id="sites" role="group" aria-label="Location"></div>
-    <p class="site-note" id="site-note" hidden></p>
-  </div>
-</header>
+<main>
+  <p class="home"><a href="/">Oliver Boersma</a></p>
+  <h1>Aurora forecast</h1>
 
-<main class="wrap">
-  <div class="banner" id="stale" hidden></div>
+  <p>Which nights are worth going out to look for the northern lights. It combines NOAA's Kp forecast
+    (how far south the aurora reaches), the moon and the cloud forecast for a few places in Alaska.</p>
 
-  <section class="card now" id="now" aria-live="polite">
-    <div>
-      <div class="hero-num" id="kp-now">–</div>
-      <div class="hero-label">Kp right now <span id="kp-now-time"></span></div>
-    </div>
-    <div>
-      <div class="meter" id="meter" role="img" aria-label="Kp right now compared with what this spot needs">
-        <div class="fill" id="meter-fill" style="width:0"></div>
-        <div class="tick" id="meter-tick"><span id="meter-tick-label"></span></div>
-      </div>
-      <div class="status" id="now-status">Loading live data…</div>
-      <div class="note" id="now-note"></div>
-    </div>
-  </section>
+  <p id="sites"></p>
+  <p class="muted small" id="site-note" hidden></p>
+  <p class="muted small" id="stale" hidden></p>
 
-  <section class="card" id="tonight">
-    <h2 id="tonight-title">Tonight</h2>
-    <p class="sub" id="tonight-sub"></p>
-    <div class="verdict"><span class="badge" id="verdict">…</span><span id="verdict-why" class="muted"></span></div>
-    <div class="facts" id="facts"></div>
-    <figure>
-      <figcaption>Kp through the dark hours (NOAA, 3-hour blocks). Dashed line: what it takes here tonight.</figcaption>
-      <svg class="chart" id="kp-chart" role="img" aria-label="Kp by hour tonight"></svg>
-    </figure>
-    <figure>
-      <figcaption>Cloud cover through the dark hours (National Weather Service forecast). Shaded: peak hours.</figcaption>
-      <svg class="chart" id="cloud-chart" role="img" aria-label="Cloud cover by hour tonight"></svg>
-    </figure>
-    <details><summary>Show tonight as a table</summary><div class="table-scroll"><table id="tonight-table"></table></div></details>
-    <p class="note" id="tonight-src"></p>
-  </section>
+  <h2>Now</h2>
+  <p id="now" aria-live="polite">Loading…</p>
 
-  <section class="card" id="best-card">
-    <h2>Best nights ahead</h2>
-    <p class="sub">Ranked by chance of aurora × chance of a clear-enough sky × darkness. Useful for comparing nights, not a promise.</p>
-    <ol class="best" id="best"></ol>
-  </section>
+  <h2>Tonight, <span id="tonight-date"></span></h2>
+  <p id="tonight"></p>
+  <figure>
+    <figcaption>Kp by hour (NOAA). The dashed line is what it takes here tonight.</figcaption>
+    <svg class="chart" id="kp-chart" role="img" aria-label="Kp by hour tonight"></svg>
+  </figure>
+  <figure>
+    <figcaption>Cloud cover by hour (National Weather Service). Under 50% counts as clear enough.</figcaption>
+    <svg class="chart" id="cloud-chart" role="img" aria-label="Cloud cover by hour tonight"></svg>
+  </figure>
+  <details><summary>Table</summary><div class="scroll"><table id="tonight-table"></table></div></details>
 
-  <section class="card" id="calendar-card">
-    <h2>Night by night</h2>
-    <p class="sub" id="cal-sub"></p>
-    <div class="legend">
-      <span><i style="background:var(--aurora)"></i>NOAA forecast (next ~4 weeks)</span>
-      <span><i style="background:var(--aurora);opacity:.4"></i>27-day repeat guess (low confidence)</span>
-      <span>◐ moon phase</span>
-    </div>
+  <h2>Best nights</h2>
+  <p>Score is the chance of aurora, times the chance of a clear sky, times how dark it is.
+    It's for comparing nights, not a real probability.</p>
+  <ol id="best"></ol>
+
+  <h2>Every night</h2>
+  <p id="cal-sub"></p>
+  <figure>
     <svg class="chart" id="cal-chart" role="img" aria-label="Score for each night"></svg>
-    <p class="sub" id="cal-note" hidden></p>
-    <details><summary>Show as a table</summary><div class="table-scroll"><table id="cal-table"></table></div></details>
-  </section>
+  </figure>
+  <p class="muted small" id="cal-note" hidden></p>
+  <details><summary>Table</summary><div class="scroll"><table id="cal-table"></table></div></details>
 
-  <section class="card how">
-    <h2>How it works</h2>
-    <ol>
-      <li><b>Geomagnetic activity (Kp).</b> NOAA's 3-hourly forecast for the next three days, then its 27-day outlook.
-        Past that, the sun's 27-day rotation: activity tends to repeat, so the same days a rotation ago stand in. That's a rough guess, and timing can slip a day or two.</li>
-      <li><b>What it takes here.</b> The auroral oval's edge sits near 66° magnetic latitude at Kp 0 and moves about 2° south per Kp step.
-        Kenai (~61°) needs about Kp 2.7 to see it low in the north; Fairbanks barely needs any. Mountains (Girdwood) and a bright moon raise the bar.</li>
-      <li><b>Clouds.</b> The NWS forecast and a 51-member ECMWF ensemble for the next week, blending into how often that date has been clear over the past ten winters.</li>
-      <li><b>Moon and darkness</b> for every night, computed for the spot.</li>
-    </ol>
-    <p class="note">The live parts (Kp right now, tonight's Kp and clouds) come straight from NOAA and the NWS in your browser.
-      The rest is from the last forecast run: <span id="gen-time"></span>.
-      None of the weights are tuned against real sightings yet. If the sky is clear and dark, go look anyway.</p>
-    <p class="note">Data: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>,
-      <a href="https://www.weather.gov/">National Weather Service</a>, <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF ensemble and historical weather).</p>
-  </section>
+  <h2>How it works</h2>
+  <p>Kp is NOAA's 0–9 index of geomagnetic activity. The higher it is, the further south the aurora reaches.
+    For the next three days this uses NOAA's 3-hour forecast, then NOAA's 27-day outlook. After that it assumes
+    activity repeats every 27 days, because the sun rotates about that often. That part is a rough guess.</p>
+  <p>Each place needs a certain Kp, based on its magnetic latitude: about 2.6 for Kenai, 2.2 for Anchorage and
+    0.4 for Fairbanks. Girdwood needs more because mountains block the low northern sky. A bright moon raises it
+    everywhere.</p>
+  <p>Clouds come from the NWS forecast and the ECMWF ensemble for the next week, and after that from how often
+    the same dates were clear over the last ten winters.</p>
+  <p>Now and Tonight load live from NOAA and the NWS. The rest was worked out on <span id="gen-time"></span>.</p>
+
+  <footer>Data from <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, the
+    <a href="https://www.weather.gov/">National Weather Service</a> and <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
 </main>
-
-<footer class="wrap">Made by <a href="/">Oliver Boersma</a>.</footer>
 <div id="tip" role="tooltip" hidden></div>
 
 <script>
@@ -239,7 +150,7 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 const state = { data: null, site: 0, kpNow: null, kp3h: null, nws: {}, liveErrors: [] };
 
-// ---------------------------------------------------------------- time helpers
+// ---------------------------------------------------------------- time
 const partsFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
                                                     hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 function localParts(date) {
@@ -251,7 +162,7 @@ function offsetMin(date) {
   const p = localParts(date);
   return (Date.UTC(p.y, p.m - 1, p.d, p.h, p.min) - date.getTime()) / 60000;
 }
-function zoned(dateStr, hour) {          // local wall time -> Date
+function zoned(dateStr, hour) {          // Alaska wall time -> Date
   const [y, m, d] = dateStr.split("-").map(Number);
   const guess = Date.UTC(y, m - 1, d, hour);
   let t = guess - offsetMin(new Date(guess)) * 60000;
@@ -260,7 +171,7 @@ function zoned(dateStr, hour) {          // local wall time -> Date
 }
 function isoLocalDate(date) { const p = localParts(date); return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`; }
 function addDays(dateStr, n) { const d = new Date(dateStr + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-function nightOf(now) {                  // the evening date of the night in progress or coming up
+function nightOf(now) {                  // evening date of the night in progress or coming up
   const p = localParts(now);
   return p.h < 10 ? addDays(isoLocalDate(now), -1) : isoLocalDate(now);
 }
@@ -269,11 +180,12 @@ const shortDayFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "
 const fmtDay = (s) => dayFmt.format(new Date(s + "T12:00:00Z"));
 const fmtShortDay = (s) => shortDayFmt.format(new Date(s + "T12:00:00Z"));
 const hourFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric" });
-const fmtHour = (d) => hourFmt.format(d).replace(" ", " ");
+const fmtHour = (d) => hourFmt.format(d);
+const clock = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 const stampFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 const pct = (x) => (x == null ? "–" : Math.round(x * 100) + "%");
 
-// Low-precision sun altitude (USNO approximation, ~1 deg), to find the dark hours.
+// Low-precision sun altitude (USNO approximation, about 1 degree), to find the dark hours.
 function sunAlt(lat, lon, date) {
   const rad = Math.PI / 180, d = date.getTime() / 86400000 - 10957.5;
   const g = (357.529 + 0.98560028 * d) * rad;
@@ -298,7 +210,7 @@ async function loadKpNow() {
     const rows = await getJSON(SWPC_NOW);
     const last = rows[rows.length - 1];
     state.kpNow = { kp: +last.estimated_kp, time: new Date(last.time_tag + "Z") };
-  } catch (e) { state.liveErrors.push("Kp right now"); }
+  } catch (e) { state.liveErrors.push("kp-now"); }
 }
 async function loadKp3h() {
   try {
@@ -306,27 +218,27 @@ async function loadKp3h() {
     if (Array.isArray(rows[0])) { const h = rows[0]; rows = rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]]))); }
     state.kp3h = rows.map(r => ({ start: new Date(String(r.time_tag).replace(" ", "T") + "Z"), kp: +r.kp, kind: r.observed }))
                      .filter(b => !isNaN(b.kp));
-  } catch (e) { state.liveErrors.push("NOAA 3-hour Kp"); }
+  } catch (e) { state.liveErrors.push("kp-3h"); }
 }
 function parseDuration(s) {
   const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(s);
   return m ? ((+m[1] || 0) * 24 * 60 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 60000 : 3600000;
 }
-async function loadNws(site) {
-  if (state.nws[site.site] !== undefined) return;
-  state.nws[site.site] = null;
+async function loadNws(s) {
+  if (state.nws[s.site] !== undefined) return;
+  state.nws[s.site] = null;
   try {
-    const pts = await getJSON(`https://api.weather.gov/points/${site.lat.toFixed(4)},${site.lon.toFixed(4)}`);
+    const pts = await getJSON(`https://api.weather.gov/points/${s.lat.toFixed(4)},${s.lon.toFixed(4)}`);
     const grid = await getJSON(pts.properties.forecastGridData);
-    state.nws[site.site] = grid.properties.skyCover.values.map(v => {
+    state.nws[s.site] = grid.properties.skyCover.values.map(v => {
       const [t0, dur] = v.validTime.split("/");
-      const s = new Date(t0);
-      return { s, e: new Date(s.getTime() + parseDuration(dur)), v: v.value };
+      const start = new Date(t0);
+      return { s: start, e: new Date(start.getTime() + parseDuration(dur)), v: v.value };
     });
-  } catch (e) { state.liveErrors.push(`NWS clouds for ${site.site}`); }
+  } catch (e) { state.liveErrors.push("nws-" + s.site); }
 }
 
-// ---------------------------------------------------------------- svg + tooltip helpers
+// ---------------------------------------------------------------- svg + tooltip
 function el(tag, attrs = {}, parent) {
   const n = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -334,17 +246,24 @@ function el(tag, attrs = {}, parent) {
   return n;
 }
 function text(parent, x, y, str, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = str; return t; }
-function barPath(x, y, w, base) {         // 4px rounded data-end, square at the baseline
+function barPath(x, y, w, base) {         // rounded top, square at the baseline
   const r = Math.min(4, w / 2, Math.max(0, base - y));
   return `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${base}Z`;
+}
+function chartFrame(svg, height) {
+  const W = svg.clientWidth || svg.parentNode.clientWidth || 600;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${W} ${height}`);
+  svg.setAttribute("height", height);
+  return W;
 }
 const tip = $("tip");
 function showTip(lines, x, y) {
   tip.replaceChildren();
   lines.forEach((ln, i) => {
     const row = document.createElement("div");
-    if (i === 0) { const b = document.createElement("strong"); b.textContent = ln; row.append(b); }
-    else { row.className = "muted"; row.textContent = ln; }
+    if (i) row.className = "muted";
+    row.textContent = ln;
     tip.append(row);
   });
   tip.hidden = false;
@@ -353,96 +272,86 @@ function showTip(lines, x, y) {
   tip.style.top = Math.max(8, y - h - 12) + "px";
 }
 const hideTip = () => { tip.hidden = true; };
-function hover(node, lines) {
-  node.setAttribute("tabindex", "0");
-  node.addEventListener("pointermove", (e) => showTip(lines(), e.clientX, e.clientY));
-  node.addEventListener("pointerleave", hideTip);
-  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip(lines(), r.left + r.width / 2, r.top); });
-  node.addEventListener("blur", hideTip);
-}
-function statusIcon(kind) {               // icon + label, never colour alone
-  const s = el("svg", { width: 18, height: 18, viewBox: "0 0 18 18", "aria-hidden": "true" });
-  const color = { good: "var(--good)", warning: "var(--warning)", critical: "var(--critical)", quiet: "var(--ink-2)" }[kind];
-  el("circle", { cx: 9, cy: 9, r: 8, fill: color }, s);
-  const ink = kind === "warning" ? "#0b0b0b" : "#fff";
-  if (kind === "good") el("path", { d: "M5 9.5l2.6 2.6L13 6.6", stroke: ink, "stroke-width": 2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, s);
-  else if (kind === "warning") el("path", { d: "M5 9c1.3-1.6 2.7-1.6 4 0s2.7 1.6 4 0", stroke: ink, "stroke-width": 2, fill: "none", "stroke-linecap": "round" }, s);
-  else el("path", { d: "M5.5 9h7", stroke: ink, "stroke-width": 2, "stroke-linecap": "round" }, s);
-  return s;
-}
-function moonGlyph(parent, cx, cy, r, illum, waxing) {
-  el("circle", { cx, cy, r, fill: "#2a3350" }, parent);
-  if (illum < 0.02) { el("circle", { cx, cy, r, fill: "none", stroke: "#3a4363", "stroke-width": 1 }, parent); return; }
-  const rx = r * Math.abs(1 - 2 * illum);
-  const limb = waxing ? 1 : 0;
-  const term = waxing ? (illum < 0.5 ? 0 : 1) : (illum < 0.5 ? 1 : 0);
-  el("path", { d: `M${cx},${cy - r}A${r},${r} 0 0 ${limb} ${cx},${cy + r}A${rx},${r} 0 0 ${term} ${cx},${cy - r}Z`, fill: "#e9e4cf" }, parent);
-}
-function waxingOn(dateStr) {
-  const evs = (state.data.moon_events || []).map(e => ({ ...e, d: e.time.slice(0, 10) }));
-  const before = evs.filter(e => e.d <= dateStr).pop();
-  if (before) return before.event === "new moon";
-  const after = evs.find(e => e.d > dateStr);
-  return after ? after.event === "full moon" : true;
+
+// One series over tonight's dark hours, with a dashed reference line and a hover crosshair.
+function hourChart(svg, rows, o) {
+  const H = 160, top = 10, base = H - 24, left = 34, right = 6;
+  const W = chartFrame(svg, H);
+  const pts = rows.map((r, i) => ({ i, v: o.get(r) })).filter(p => p.v != null);
+  if (!pts.length) { svg.setAttribute("height", 28); svg.setAttribute("viewBox", `0 0 ${W} 28`); text(svg, 0, 18, o.empty); return; }
+  const step = (W - left - right) / rows.length;
+  const xl = (i) => left + i * step, xc = (i) => xl(i) + step / 2;
+  const y = (v) => base - (Math.min(v, o.max) / o.max) * (base - top);
+  for (const v of o.ticks) {
+    el("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
+    text(svg, left - 6, y(v) + 4, o.tickLabel(v), { "text-anchor": "end" });
+  }
+  rows.forEach((r, i) => { if (localParts(r.t).h % 3 === 0) text(svg, xl(i), base + 19, fmtHour(r.t), { "text-anchor": "middle" }); });
+  let d = "", prev = null;
+  for (const p of pts) {
+    const joined = prev && p.i === prev.i + 1;
+    d += o.stepped ? (joined ? `V${y(p.v)}H${xl(p.i + 1)}` : `M${xl(p.i)},${y(p.v)}H${xl(p.i + 1)}`)
+                   : `${joined ? "L" : "M"}${xc(p.i)},${y(p.v)}`;
+    prev = p;
+  }
+  el("path", { d, fill: "none", stroke: o.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  el("line", { x1: left, x2: W - right, y1: y(o.ref), y2: y(o.ref), stroke: "var(--fg)", "stroke-width": 1.5, "stroke-dasharray": "5 4", opacity: .6 }, svg);
+  text(svg, W - right, y(o.ref) - 5, o.refLabel, { "text-anchor": "end", class: "ref" });
+
+  const cross = el("line", { y1: top, y2: base, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dot = el("circle", { r: 4.5, fill: o.color, stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: left, y: top, width: W - left - right, height: base - top, class: "hit", tabindex: 0 }, svg);
+  const nearest = (i) => pts.reduce((a, p) => (Math.abs(p.i - i) < Math.abs(a.i - i) ? p : a), pts[0]);
+  const show = (p, cx, cy) => {
+    for (const n of [cross, dot]) n.setAttribute("visibility", "visible");
+    cross.setAttribute("x1", xc(p.i)); cross.setAttribute("x2", xc(p.i));
+    dot.setAttribute("cx", xc(p.i)); dot.setAttribute("cy", y(p.v));
+    showTip(o.tip(rows[p.i], p.v), cx, cy);
+  };
+  const hide = () => { hideTip(); for (const n of [cross, dot]) n.setAttribute("visibility", "hidden"); };
+  hit.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const sx = (e.clientX - box.left) * (W / box.width);
+    show(nearest(Math.max(0, Math.min(rows.length - 1, Math.floor((sx - left) / step)))), e.clientX, e.clientY);
+  });
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("focus", () => { const b = svg.getBoundingClientRect(); show(pts[0], b.left + 40, b.top); });
+  hit.addEventListener("blur", hide);
 }
 
 // ---------------------------------------------------------------- render
 function site() { return state.data.sites[state.site]; }
+function siteIndex(hash) {
+  const i = state.data.sites.findIndex(s => s.site.toLowerCase() === hash.replace("#", "").toLowerCase());
+  return i >= 0 ? i : 0;
+}
 
 function renderSites() {
   const box = $("sites");
   box.replaceChildren();
   state.data.sites.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = s.site;
-    b.setAttribute("aria-pressed", String(i === state.site));
-    b.addEventListener("click", () => selectSite(i));
-    box.append(b);
+    if (i) box.append(" · ");
+    if (i === state.site) { const b = document.createElement("strong"); b.textContent = s.site; box.append(b); }
+    else { const a = document.createElement("a"); a.href = "#" + s.site.toLowerCase(); a.textContent = s.site; box.append(a); }
   });
   const note = site().note;
   $("site-note").hidden = !note;
   $("site-note").textContent = note ? `${site().site}: ${note}.` : "";
 }
 
-async function selectSite(i) {
-  state.site = i;
-  history.replaceState(null, "", "#" + site().site.toLowerCase());
-  renderAll();
-  await loadNws(site());
-  renderAll();
-}
-
-function renderAll() {
-  renderSites();
-  renderNow();
-  renderTonight();
-  renderBest();
-  renderCalendar();
-}
-
 function renderNow() {
   const s = site(), need = s.kp_needed;
-  const fill = $("meter-fill"), tick = $("meter-tick");
-  tick.style.left = `calc(${Math.min(need, 9) / 9 * 100}% - 1px)`;
-  $("meter-tick-label").textContent = `${s.site} needs ~${need.toFixed(1)}`;
   if (!state.kpNow) {
-    $("kp-now").textContent = "–";
-    $("now-status").replaceChildren(document.createTextNode(state.liveErrors.includes("Kp right now") ? "Live Kp unavailable right now." : "Loading live data…"));
+    $("now").textContent = state.liveErrors.includes("kp-now") ? "Couldn't reach NOAA for the current Kp." : "Loading…";
     return;
   }
   const kp = state.kpNow.kp;
-  $("kp-now").textContent = kp.toFixed(1);
-  $("kp-now-time").textContent = `· NOAA estimate, ${stampFmt.format(state.kpNow.time)}`;
-  fill.style.width = Math.min(kp, 9) / 9 * 100 + "%";
-  let kind, label;
-  if (kp >= need + 1.5) { kind = "good"; label = "Strong! Look up, not just north."; }
-  else if (kp >= need) { kind = "good"; label = "Enough for aurora low in the northern sky."; }
-  else if (kp >= need - 0.7) { kind = "warning"; label = "Close. A burst could push it over."; }
-  else { kind = "quiet"; label = "Quiet right now."; }
-  $("now-status").replaceChildren(statusIcon(kind), document.createTextNode(label));
+  const call = kp >= need + 1.5 ? "strong enough to be overhead"
+             : kp >= need ? "enough to see low in the northern sky"
+             : kp >= need - 0.7 ? "close" : "quiet";
   const dark = sunAlt(s.lat, s.lon, new Date()) < -12;
-  $("now-note").textContent = dark ? "It's dark there now." : `It's still light out in ${s.site}; this matters once it's dark.`;
+  $("now").textContent = `Kp is ${kp.toFixed(1)} (NOAA, ${stampFmt.format(state.kpNow.time)}). ${s.site} needs about `
+    + `${need.toFixed(1)}, so it's ${call}.${dark ? "" : " It's still light out there."}`;
 }
 
 function tonightRows() {
@@ -454,8 +363,7 @@ function tonightRows() {
   const rows = [];
   for (let t = zoned(date, 15); t < zoned(addDays(date, 1), 10); t = new Date(t.getTime() + 3600000)) {
     if (sunAlt(s.lat, s.lon, t) >= -12) continue;
-    const key = isoLocalDate(t) + "T" + String(localParts(t).h).padStart(2, "0");
-    const sh = snapHourly.get(key);
+    const sh = snapHourly.get(isoLocalDate(t) + "T" + String(localParts(t).h).padStart(2, "0"));
     let kp = null, kind = null;
     const blk = state.kp3h && state.kp3h.find(b => b.start <= t && t < new Date(b.start.getTime() + 3 * 3600000));
     if (blk) { kp = blk.kp; kind = blk.kind; } else if (sh && sh.kp != null) { kp = sh.kp; kind = sh.kp_kind; }
@@ -471,147 +379,51 @@ function tonightRows() {
 function renderTonight() {
   const s = site();
   const { date, snap, rows } = tonightRows();
-  $("tonight-title").textContent = `Tonight in ${s.site} · ${fmtDay(date)}`;
+  const [h0, h1] = state.data.window || [21, 3];
+  $("tonight-date").textContent = fmtDay(date);
   const need = snap ? snap.kp_needed : s.kp_needed;
-  const moonPen = snap ? need - s.kp_needed : 0;
-  $("tonight-sub").textContent = moonPen >= 0.3
-    ? `Needs about Kp ${need.toFixed(1)} tonight: ${s.kp_needed.toFixed(1)} for this spot, plus a bit for the moon.`
-    : `Needs about Kp ${need.toFixed(1)} here.`;
+  const moonExtra = need - s.kp_needed >= 0.3;
 
-  const kpRows = rows.filter(r => r.kp != null);
-  const best = kpRows.reduce((a, r) => (a == null || r.kp > a.kp ? r : a), null);
+  const best = rows.filter(r => r.kp != null).reduce((a, r) => (a == null || r.kp > a.kp ? r : a), null);
   const win = rows.filter(r => r.inWindow && r.cover != null);
   const cover = win.length ? win.reduce((a, r) => a + r.cover, 0) / win.length : null;
-
-  let kind, label, why;
-  if (!best) { kind = "quiet"; label = "No Kp data"; why = "NOAA's 3-hour forecast doesn't reach tonight yet."; }
+  let msg;
+  if (!best) msg = "NOAA's 3-hour forecast doesn't reach tonight yet.";
   else {
     const kpOK = best.kp >= need, kpClose = best.kp >= need - 0.7;
     const clearOK = cover != null && cover <= CLEAR_ENOUGH, clearMaybe = cover == null || cover <= 75;
-    if (kpOK && clearOK) { kind = "good"; label = "Go look"; }
-    else if ((kpOK || kpClose) && clearMaybe) { kind = "warning"; label = "Maybe"; }
-    else { kind = "quiet"; label = "Probably not"; }
-    const bits = [`Kp peaks near ${best.kp.toFixed(1)} around ${fmtHour(best.t)}`];
-    bits.push(cover == null ? "no cloud forecast yet" : `clouds ~${Math.round(cover)}% in the late evening`);
-    why = bits.join(", ") + ".";
+    const call = kpOK && clearOK ? "Good chance." : (kpOK || kpClose) && clearMaybe ? "Possible." : "Unlikely.";
+    msg = `${call} Kp peaks around ${best.kp.toFixed(1)} at ${fmtHour(best.t)}, `
+      + (cover == null ? "and there's no cloud forecast yet." : `and the NWS has about ${Math.round(cover)}% cloud cover from ${clock(h0)} to ${clock(h1)}.`);
   }
-  $("verdict").replaceChildren(statusIcon(kind), document.createTextNode(label));
-  $("verdict-why").textContent = why;
+  msg += ` ${s.site} needs about ${need.toFixed(1)} tonight${moonExtra ? " with the bright moon" : ""}.`;
+  if (state.liveErrors.includes("kp-3h") || state.liveErrors.includes("nws-" + s.site)) msg += " (Some live data didn't load, so parts of this are from the last forecast run.)";
+  $("tonight").textContent = msg;
 
-  const facts = $("facts");
-  facts.replaceChildren();
-  const fact = (big, small) => { const d = document.createElement("div"); d.className = "fact";
-    const b = document.createElement("b"); b.textContent = big; const sp = document.createElement("span"); sp.textContent = small;
-    d.append(b, sp); facts.append(d); };
-  fact(best ? best.kp.toFixed(1) : "–", best ? `highest Kp while dark, ${fmtHour(best.t)} block` : "highest Kp while dark");
-  fact(cover == null ? "–" : Math.round(cover) + "%", "cloud cover, 9 PM–3 AM (NWS)");
-  if (snap) fact(pct(snap.moon_illum), snap.moon_up_frac === 0 ? "moon lit, but it's down" : `moon lit, up ${pct(snap.moon_up_frac)} of 9 PM–3 AM`);
-  if (snap) fact(pct(snap.score), "overall score from the last run");
-
-  drawKpChart(rows, need);
-  drawCloudChart(rows);
+  hourChart($("kp-chart"), rows, {
+    get: r => r.kp, stepped: true, color: "var(--kp)",
+    max: Math.max(5, Math.ceil(Math.max(need + 1, ...rows.map(r => r.kp || 0)))),
+    get ticks() { return Array.from({ length: this.max + 1 }, (_, k) => k).filter(k => this.max <= 6 || k % 2 === 0); },
+    tickLabel: String, ref: need, refLabel: `${s.site} needs ${need.toFixed(1)}`,
+    tip: (r, v) => [`Kp ${v.toFixed(1)}`, fmtHour(r.t) + (r.kind ? `, ${r.kind}` : "")],
+    empty: "No Kp forecast for tonight yet.",
+  });
+  hourChart($("cloud-chart"), rows, {
+    get: r => r.cover, stepped: false, color: "var(--cloud)", max: 100, ticks: [0, 50, 100],
+    tickLabel: v => v + "%", ref: CLEAR_ENOUGH, refLabel: "clear enough below",
+    tip: (r, v) => [`${Math.round(v)}% cloud`, fmtHour(r.t)],
+    empty: "No cloud forecast for tonight yet.",
+  });
 
   const tbl = $("tonight-table");
   tbl.replaceChildren();
   const head = tbl.insertRow();
-  for (const h of ["Local time", "Kp", "Kp source", "Cloud cover", "Moon altitude", "Peak hours"]) { const th = document.createElement("th"); th.textContent = h; head.append(th); }
+  for (const h of ["Time", "Kp", "Kp from", "Cloud", "Moon"]) { const th = document.createElement("th"); th.textContent = h; head.append(th); }
   for (const r of rows) {
     const tr = tbl.insertRow();
-    for (const v of [fmtHour(r.t), r.kp == null ? "–" : r.kp.toFixed(2), r.kind || "–", r.cover == null ? "–" : Math.round(r.cover) + "%",
-                     r.moonAlt == null ? "–" : r.moonAlt > 0 ? Math.round(r.moonAlt) + "°" : "down", r.inWindow ? "yes" : ""]) tr.insertCell().textContent = v;
+    for (const v of [fmtHour(r.t), r.kp == null ? "–" : r.kp.toFixed(1), r.kind || "–", r.cover == null ? "–" : Math.round(r.cover) + "%",
+                     r.moonAlt == null ? "–" : r.moonAlt > 0 ? Math.round(r.moonAlt) + "° up" : "down"]) tr.insertCell().textContent = v;
   }
-  const live = [state.kp3h ? "Kp live from NOAA" : null, state.nws[s.site] ? "clouds live from the NWS" : null].filter(Boolean);
-  $("tonight-src").textContent = live.length ? `${live.join(", ")}.` : "Live data unavailable; showing the last forecast run.";
-}
-
-function chartFrame(svg, height) {
-  const W = svg.clientWidth || svg.parentNode.clientWidth || 600;
-  svg.replaceChildren();
-  svg.setAttribute("viewBox", `0 0 ${W} ${height}`);
-  svg.setAttribute("height", height);
-  return W;
-}
-
-function hourAxis(svg, rows, x, step, base) {
-  rows.forEach((r, i) => {
-    const h = localParts(r.t).h;
-    if (h % 3 === 0) text(svg, x(i) + step / 2, base + 16, fmtHour(r.t), { "text-anchor": "middle" });
-  });
-}
-
-function windowBand(svg, rows, x, step, top, base, label = true) {
-  const idx = rows.map((r, i) => (r.inWindow ? i : -1)).filter(i => i >= 0);
-  if (!idx.length) return;
-  el("rect", { x: x(idx[0]), y: top, width: step * idx.length, height: base - top, fill: "rgba(255,255,255,0.035)" }, svg);
-  if (label) text(svg, x(idx[0]) + 4, top + 11, "peak hours");
-}
-
-function drawKpChart(rows, need) {
-  const svg = $("kp-chart"), H = 190, top = 14, base = H - 24, left = 28, right = 8;
-  const W = chartFrame(svg, H);
-  if (!rows.length) { text(svg, 0, 20, "No dark hours tonight."); return; }
-  const maxKp = Math.max(5, Math.ceil(Math.max(need + 1, ...rows.map(r => r.kp || 0)) ));
-  const step = (W - left - right) / rows.length;
-  const x = (i) => left + i * step, y = (v) => base - (v / maxKp) * (base - top);
-  windowBand(svg, rows, x, step, top, base);
-  for (let k = 0; k <= maxKp; k++) {
-    el("line", { x1: left, x2: W - right, y1: y(k), y2: y(k), stroke: k ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
-    if (k % (maxKp > 6 ? 2 : 1) === 0) text(svg, left - 6, y(k) + 4, String(k), { "text-anchor": "end" });
-  }
-  const bw = Math.min(24, Math.max(3, step - 2));
-  rows.forEach((r, i) => {
-    if (r.kp != null && r.kp > 0) {
-      el("path", { d: barPath(x(i) + (step - bw) / 2, y(r.kp), bw, base), fill: "var(--aurora)", class: "bar",
-                   opacity: r.kind === "predicted" ? 1 : 0.85 }, svg);
-    }
-    const hit = el("rect", { x: x(i), y: top, width: step, height: base - top, class: "hit" }, svg);
-    hover(hit, () => [r.kp == null ? "No Kp data" : `Kp ${r.kp.toFixed(1)}`, `${fmtHour(r.t)} · ${r.kind || "–"}`,
-                      r.kp == null ? "" : r.kp >= need ? "enough for this spot" : `needs ~${need.toFixed(1)}`].filter(Boolean));
-  });
-  // reference line: what it takes here tonight
-  el("line", { x1: left, x2: W - right, y1: y(need), y2: y(need), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
-  text(svg, W - right, y(need) - 5, `needed here ≈ ${need.toFixed(1)}`, { "text-anchor": "end", class: "ref-label" });
-  hourAxis(svg, rows, x, step, base);
-}
-
-function drawCloudChart(rows) {
-  const svg = $("cloud-chart"), H = 150, top = 12, base = H - 24, left = 34, right = 8;
-  const W = chartFrame(svg, H);
-  const pts = rows.map((r, i) => ({ i, v: r.cover })).filter(p => p.v != null);
-  if (!pts.length) { text(svg, 0, 20, "No cloud forecast for tonight yet (the NWS covers about a week)."); return; }
-  const step = (W - left - right) / rows.length;
-  const x = (i) => left + i * step + step / 2, y = (v) => base - (v / 100) * (base - top);
-  windowBand(svg, rows, (i) => left + i * step, step, top, base, false);
-  for (const v of [0, 50, 100]) {
-    el("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
-    text(svg, left - 6, y(v) + 4, v + "%", { "text-anchor": "end" });
-  }
-  const line = pts.map((p, k) => `${k ? "L" : "M"}${x(p.i)},${y(p.v)}`).join("");
-  el("path", { d: `${line}L${x(pts[pts.length - 1].i)},${base}L${x(pts[0].i)},${base}Z`, fill: "var(--cloud)", opacity: 0.1 }, svg);
-  el("path", { d: line, fill: "none", stroke: "var(--cloud)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-  el("line", { x1: left, x2: W - right, y1: y(CLEAR_ENOUGH), y2: y(CLEAR_ENOUGH), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
-  text(svg, W - right, y(CLEAR_ENOUGH) - 5, "clear enough below this", { "text-anchor": "end", class: "ref-label" });
-  hourAxis(svg, rows, (i) => left + i * step, step, base);
-  // crosshair
-  const cross = el("line", { y1: top, y2: base, stroke: "var(--ink-2)", "stroke-width": 1, visibility: "hidden" }, svg);
-  const dot = el("circle", { r: 4.5, fill: "var(--cloud)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg);
-  const hit = el("rect", { x: left, y: top, width: W - left - right, height: base - top, class: "hit" }, svg);
-  const at = (clientX) => {
-    const box = svg.getBoundingClientRect();
-    const sx = (clientX - box.left) * (W / box.width);
-    const i = Math.max(0, Math.min(rows.length - 1, Math.floor((sx - left) / step)));
-    return pts.reduce((a, p) => (Math.abs(p.i - i) < Math.abs(a.i - i) ? p : a), pts[0]);
-  };
-  const show = (p, cx, cy) => {
-    cross.setAttribute("x1", x(p.i)); cross.setAttribute("x2", x(p.i)); cross.setAttribute("visibility", "visible");
-    dot.setAttribute("cx", x(p.i)); dot.setAttribute("cy", y(p.v)); dot.setAttribute("visibility", "visible");
-    showTip([`${Math.round(p.v)}% cloud`, fmtHour(rows[p.i].t)], cx, cy);
-  };
-  hit.setAttribute("tabindex", "0");
-  hit.addEventListener("pointermove", (e) => show(at(e.clientX), e.clientX, e.clientY));
-  hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
-  hit.addEventListener("focus", () => { const r = svg.getBoundingClientRect(); show(pts[0], r.left + 40, r.top); });
-  hit.addEventListener("blur", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
 }
 
 function futureNights() {
@@ -619,15 +431,12 @@ function futureNights() {
   return site().nights.filter(n => n.date >= today && n.kp != null);
 }
 
-function plainWhy(n) {
-  const s = site(), bits = [];
-  const moonPen = n.kp_needed - s.kp_needed;
-  const src = { "3-day": "NOAA 3-day forecast", "27-day": "NOAA 27-day outlook", recur: "27-day repeat guess",
-                observed: "observed", estimated: "NOAA estimate" }[n.kp_source] || n.kp_source;
-  bits.push(`Kp ~${n.kp.toFixed(1)} (${src}) vs ~${n.kp_needed.toFixed(1)} needed${moonPen >= 0.3 ? " with the moon" : ""}`);
-  bits.push(n.moon_up_frac === 0 ? "moon down" : `moon ${pct(n.moon_illum)} lit`);
-  bits.push(`${pct(n.p_clear)} chance of clear-enough sky`);
-  return bits.join(" · ");
+function whyLine(n) {
+  const moon = n.kp_needed - site().kp_needed >= 0.3;
+  let t = `Kp around ${n.kp.toFixed(1)}, ${n.kp_needed.toFixed(1)} needed${moon ? " with the bright moon" : ""}. `
+        + `${pct(n.p_clear)} chance of a clear enough sky.`;
+  if (n.kp_source === "recur") t += " Rough guess.";
+  return t;
 }
 
 function renderBest() {
@@ -636,35 +445,33 @@ function renderBest() {
   const ranked = [...futureNights()].sort((a, b) => b.score - a.score).slice(0, 5);
   for (const n of ranked) {
     const li = document.createElement("li");
-    const sc = document.createElement("div"); sc.className = "score"; sc.textContent = pct(n.score);
-    const mid = document.createElement("div");
-    const d = document.createElement("div"); d.className = "date"; d.textContent = fmtDay(n.date);
-    const w = document.createElement("div"); w.className = "why"; w.textContent = plainWhy(n);
-    mid.append(d, w);
-    const chip = document.createElement("span"); chip.className = "chip"; chip.textContent = `${n.confidence} confidence`;
-    li.append(sc, mid, chip);
+    const b = document.createElement("strong");
+    b.textContent = `${fmtDay(n.date)}: ${pct(n.score)}.`;
+    li.append(b, " " + whyLine(n));
     list.append(li);
   }
-  if (!ranked.length) { const li = document.createElement("li"); li.textContent = "No forecast nights left in this run."; list.append(li); }
+  if (!ranked.length) { const li = document.createElement("li"); li.textContent = "No nights left in this forecast."; list.append(li); }
 }
 
 function renderCalendar() {
   const nights = futureNights();
-  const svg = $("cal-chart"), H = 230, top = 16, base = H - 52, left = 34, right = 8;
+  const svg = $("cal-chart"), H = 190, top = 10, base = H - 42, left = 34, right = 6;
   const W = chartFrame(svg, H);
   $("cal-note").hidden = true;
   if (!nights.length) { $("cal-sub").textContent = ""; return; }
-  // Thin cloud history for this spot? Say so in plain words (the raw warnings carry URLs and error text).
-  for (const w of state.data.warnings || []) {
+  $("cal-sub").textContent = `${fmtShortDay(nights[0].date)} to ${fmtShortDay(nights[nights.length - 1].date)}. `
+    + "Lighter bars are the rough 27-day guess.";
+
+  for (const w of state.data.warnings || []) {   // thin cloud history: say so plainly
     if (!w.startsWith(site().site + ":")) continue;
     const m = w.match(/has (\d+) of (\d+) winters/);
     if (m && +m[1] >= 5) continue;
     $("cal-note").textContent = m
-      ? `Cloud history for ${site().site} covers only ${m[1]} of ${m[2]} winters so far, so its clear-sky odds past next week are rough.`
-      : `No cloud history for ${site().site} yet, so past next week it assumes a typical 38% chance of a clear-enough night.`;
+      ? `Cloud history for ${site().site} only covers ${m[1]} of ${m[2]} winters so far, so its clear sky odds past next week are rough.`
+      : `No cloud history for ${site().site} yet, so past next week it assumes a 38% chance of a clear night.`;
     $("cal-note").hidden = false;
   }
-  $("cal-sub").textContent = `${fmtShortDay(nights[0].date)} to ${fmtShortDay(nights[nights.length - 1].date)}. Taller is better. Hover a night for the details.`;
+
   const maxS = Math.max(0.3, Math.ceil(Math.max(...nights.map(n => n.score)) * 10) / 10);
   const step = (W - left - right) / nights.length;
   const x = (i) => left + i * step, y = (v) => base - (v / maxS) * (base - top);
@@ -672,28 +479,31 @@ function renderCalendar() {
     el("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
     text(svg, left - 6, y(v) + 4, Math.round(v * 100) + "%", { "text-anchor": "end" });
   }
-  const bw = Math.min(24, Math.max(3, step - 2));
-  const moonR = Math.max(1.6, Math.min(6, step / 2 - 1));
+  const moons = new Map((state.data.moon_events || []).map(e => [nightOf(new Date(e.time)), e.event]));
+  const bw = Math.min(16, Math.max(2, step - 2));
   let lastLabel = -Infinity;
   nights.forEach((n, i) => {
-    const faded = n.kp_source === "recur";
-    if (n.score > 0.001) el("path", { d: barPath(x(i) + (step - bw) / 2, y(n.score), bw, base), fill: "var(--aurora)", class: "bar", opacity: faded ? 0.4 : 1 }, svg);
-    moonGlyph(svg, x(i) + step / 2, base + 12, moonR, n.moon_illum, waxingOn(n.date));
+    if (n.score > 0.001) el("path", { d: barPath(x(i) + (step - bw) / 2, y(n.score), bw, base), fill: "var(--kp)",
+                                      opacity: n.kp_source === "recur" ? 0.4 : 1 }, svg);
     const dow = new Date(n.date + "T12:00:00Z").getUTCDay();
-    // Label the first night and Mondays, skipping any that would crowd the previous label.
     if ((i === 0 || dow === 1) && x(i) - lastLabel >= 60) {
-      text(svg, i === 0 ? x(i) : x(i) + step / 2, base + 34, fmtShortDay(n.date), { "text-anchor": i === 0 ? "start" : "middle" });
+      text(svg, i === 0 ? x(i) : x(i) + step / 2, base + 19, fmtShortDay(n.date), { "text-anchor": i === 0 ? "start" : "middle" });
       lastLabel = x(i);
     }
-    const hit = el("rect", { x: x(i), y: top, width: step, height: base - top + 20, class: "hit" }, svg);
-    hover(hit, () => [`${pct(n.score)} score`, fmtDay(n.date), `Kp ~${n.kp.toFixed(1)} (needs ~${n.kp_needed.toFixed(1)})`,
-                      `${pct(n.p_clear)} chance clear enough`, n.moon_up_frac === 0 ? "moon down" : `moon ${pct(n.moon_illum)} lit`,
-                      `${n.confidence} confidence`]);
+    if (moons.has(n.date)) text(svg, x(i) + step / 2, base + 36, moons.get(n.date), { "text-anchor": "middle" });
+    const hit = el("rect", { x: x(i), y: top, width: step, height: base - top, class: "hit", tabindex: 0 }, svg);
+    const lines = () => [`${fmtDay(n.date)}: ${pct(n.score)}`, `Kp ~${n.kp.toFixed(1)}, needs ~${n.kp_needed.toFixed(1)}`,
+                         `${pct(n.p_clear)} chance clear enough`, n.moon_up_frac === 0 ? "moon down" : `moon ${pct(n.moon_illum)} lit`];
+    hit.addEventListener("pointermove", (e) => showTip(lines(), e.clientX, e.clientY));
+    hit.addEventListener("pointerleave", hideTip);
+    hit.addEventListener("focus", () => { const r = hit.getBoundingClientRect(); showTip(lines(), r.left, r.top); });
+    hit.addEventListener("blur", hideTip);
   });
+
   const tbl = $("cal-table");
   tbl.replaceChildren();
   const head = tbl.insertRow();
-  for (const h of ["Night of", "Score", "Kp", "Needed", "Kp source", "Aurora", "Clear enough", "Moon lit", "Moon up"]) { const th = document.createElement("th"); th.textContent = h; head.append(th); }
+  for (const h of ["Night", "Score", "Kp", "Needed", "Kp from", "Aurora", "Clear", "Moon lit", "Moon up"]) { const th = document.createElement("th"); th.textContent = h; head.append(th); }
   for (const n of nights) {
     const tr = tbl.insertRow();
     for (const v of [fmtDay(n.date), pct(n.score), n.kp.toFixed(1), n.kp_needed.toFixed(1), n.kp_source, pct(n.p_aurora), pct(n.p_clear), pct(n.moon_illum), pct(n.moon_up_frac)])
@@ -701,45 +511,42 @@ function renderCalendar() {
   }
 }
 
-// ---------------------------------------------------------------- stars (decoration)
-function drawStars() {
-  const c = $("stars"), r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = r.width * dpr; c.height = r.height * dpr;
-  const g = c.getContext("2d");
-  let seed = 7;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const n = Math.round(r.width * r.height / 2600);
-  for (let i = 0; i < n; i++) {
-    const s = rand() < 0.08 ? 1.6 : 0.9;
-    g.fillStyle = `rgba(255,255,255,${0.35 + rand() * 0.6})`;
-    g.beginPath(); g.arc(rand() * c.width, rand() * c.height, s * dpr * (0.5 + rand() * 0.5), 0, Math.PI * 2); g.fill();
-  }
+function renderAll() {
+  renderSites();
+  renderNow();
+  renderTonight();
+  renderBest();
+  renderCalendar();
 }
 
-// ---------------------------------------------------------------- boot
+async function selectSite(i) {
+  state.site = i;
+  renderAll();
+  await loadNws(site());
+  renderAll();
+}
+
 async function main() {
-  drawStars();
   try {
     state.data = await getJSON("forecast.json");
   } catch (e) {
-    $("now-status").textContent = "Couldn't load the forecast file.";
+    $("now").textContent = "Couldn't load the forecast.";
     return;
   }
-  const want = location.hash.slice(1).toLowerCase();
-  const i = state.data.sites.findIndex(s => s.site.toLowerCase() === want);
-  state.site = i >= 0 ? i : 0;
+  state.site = siteIndex(location.hash);
   const gen = new Date(state.data.generated);
   $("gen-time").textContent = stampFmt.format(gen);
   const ageH = (Date.now() - gen.getTime()) / 3600000;
   if (ageH > 36) {
     $("stale").hidden = false;
-    $("stale").textContent = `Heads up: the long-range part is from ${stampFmt.format(gen)} (${Math.round(ageH / 24)} days ago). Kp right now and tonight's charts are still live.`;
+    $("stale").textContent = `The long-range part of this forecast is from ${stampFmt.format(gen)}, ${Math.round(ageH / 24)} days ago. Now and Tonight are still live.`;
   }
   renderAll();
   await Promise.all([loadKpNow(), loadKp3h(), loadNws(site())]);
   renderAll();
+  window.addEventListener("hashchange", () => { const i = siteIndex(location.hash); if (i !== state.site) selectSite(i); });
   let t;
-  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { drawStars(); renderAll(); }, 150); });
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderAll, 150); });
   setInterval(async () => { await loadKpNow(); renderNow(); }, 5 * 60000);
 }
 main();
