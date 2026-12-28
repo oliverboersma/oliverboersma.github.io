@@ -75,9 +75,7 @@ nav a[aria-selected=true]{border-color:var(--red)}
 dialog{width:min(94vw,680px,calc(100dvh - 210px));min-width:min(94vw,300px);max-height:96dvh;padding:18px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 dialog .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-footer{margin-top:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px clamp(24px,5vw,56px)}
-footer p+p{margin-top:.75rem}
-@media(max-width:760px){.top,.list,.try,footer{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.top,.list,.try{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){header{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -145,15 +143,6 @@ footer p+p{margin-top:.75rem}
   <ul id="boards"></ul>
 </section>
 
-<footer>
-  <h2>Review and attribution</h2>
-  <div>
-    <p>This is an informal index. Treat everything here as unrefereed.</p>
-    <p>A Lean check covers the exact formal statement and nothing more. The exhaustive proofs use <code>native_decide</code>, so they also trust the Lean compiler. Searches in C and C++ rest on the programs being right. Each repository says what was checked, what wasn’t, and who got there first.</p>
-    <p>Much of the code and text was written with Claude (Anthropic). Corrections and missing credits are welcome as GitHub issues.</p>
-    <p>The layout follows Josh Miller’s <a href="https://josh150.github.io/">Wander</a> index.</p>
-  </div>
-</footer>
 </main>
 
 <dialog id="dlg" aria-labelledby="dt"><div class="hd"><h3 id="dt"></h3><button id="close">Close</button></div>
