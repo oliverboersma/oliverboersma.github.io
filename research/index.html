@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oliver Boersma research index</title>
+<meta name="claude:search" content="A personal research index with three tabs: Lean proofs about Langton's ant, other projects, and a gallery of record-setting ant boards. A visitor reads what was proved and how it was checked, plays each ant run move by move, and tries their own 5×5 start. White page, serif type, blue and red pixel boards. Also called a proofs page, portfolio or project index.">
+<meta name="description" content="Public proofs, experiments and builds by Oliver Boersma, with a note on how each one was checked.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#16181d,#eceef3);--muted:light-dark(#5a6070,#a5abb9);
+--rule:light-dark(#d9dce3,#363b47);--blue:light-dark(#1b3fd6,#9db4ff);--pale:light-dark(#bccaf9,#33448f);--red:light-dark(#d42c12,#ff7056);
+--serif:Charter,"Charis SIL","Iowan Old Style",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,52px) max(5vw,18px) 56px}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3{font-weight:400;text-wrap:balance}
+h1{font-size:clamp(2.7rem,6.6vw,4.6rem);line-height:1;letter-spacing:-.035em}
+h2{font-size:1.75rem;line-height:1.15;letter-spacing:-.015em}
+h3{font-size:1.42rem;line-height:1.2;letter-spacing:-.012em}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.17em}
+h3 a{text-decoration-color:var(--rule)}
+a:hover{color:var(--red);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+small,.meta,figcaption,output,button,.bars{font:14px/1.45 var(--sans)}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-bottom:clamp(20px,3vw,36px)}
+header p{margin-top:1.1rem;max-width:30em;font-size:1.18rem;line-height:1.45}
+header .links{font-size:1rem}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+figcaption{color:var(--muted);margin-top:8px;max-width:46em}
+i.b,i.r{display:inline-block;width:.72em;height:.72em;margin-right:.3em;background:var(--blue)}i.r{background:var(--red)}
+.play{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+.play input{flex:1 1 130px;height:44px;margin:0;accent-color:var(--blue)}
+output{font-variant-numeric:tabular-nums;color:var(--muted);min-width:9.5em}
+button{min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{display:flex;gap:clamp(16px,3.4vw,34px);border-bottom:1px solid var(--rule)}
+nav a{padding:10px 0;margin-bottom:-1px;font-size:clamp(1.08rem,3.4vw,1.45rem);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-selected=true]{border-color:var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,56px);padding:30px 0 34px;border-bottom:1px solid var(--rule);align-items:start}
+.top p+p{margin-top:.8rem}
+.bars>div{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:0 12px;align-items:center;padding:5px 0}
+.bars span{color:var(--muted)}
+.bars b{font-weight:400;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.bars b::before{content:"";flex:0 0 calc(var(--w)*.68);height:18px;background:var(--c,var(--blue))}
+.bars h2{font:600 15px/1.4 var(--sans);letter-spacing:0;margin-bottom:6px}
+.list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,56px)}
+.list>li{border-bottom:1px solid var(--rule);padding:26px 0 28px;display:flex;flex-direction:column;gap:10px}
+.list .bars{margin:4px 0}
+.meta{color:var(--muted);display:flex;gap:9px;align-items:baseline}
+.meta::before{content:"";flex:none;width:10px;height:10px;border:2px solid var(--blue)}
+.lean::before{background:var(--blue)}.open::before{border-color:var(--red)}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(24px,5vw,72px);padding:30px 0 36px;border-bottom:1px solid var(--rule)}
+.try p{margin-top:.7rem}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,290px);margin:18px 0 14px;border:1px solid var(--ink)}
+#grid button{aspect-ratio:1;min-height:0;padding:0;border:1px solid var(--rule);display:grid;place-items:center}
+#grid button.on{background:var(--ink)}
+#grid svg{width:58%;fill:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#res{font-size:1.3rem;line-height:1.3;margin-top:18px}
+#boards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:30px 22px;padding-top:26px}
+#boards button{display:block;width:100%;padding:8px;text-align:left}
+#boards b{display:block;font:400 1.08rem/1.25 var(--serif);margin-top:9px}
+#boards small{color:var(--muted);font-variant-numeric:tabular-nums}
+.intro{max-width:62ch;padding-top:28px}
+.intro p{margin-top:.6rem}
+dialog{width:min(94vw,680px,calc(100dvh - 210px));min-width:min(94vw,300px);max-height:96dvh;padding:18px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+footer{margin-top:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px clamp(24px,5vw,56px)}
+footer p+p{margin-top:.75rem}
+@media(max-width:760px){.top,.list,.try,footer{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){header{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Oliver Boersma</h1>
+    <p>I study electrical engineering at Columbia, with a philosophy minor. This is an index of my public proofs, experiments and builds, with a note on how each one was checked.</p>
+    <p class="links"><a href="https://github.com/oliverboersma">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/oliver-boersma-bbb122322">LinkedIn</a> &nbsp; <a href="https://oliverboersma.github.io/">Homepage</a></p>
+  </div>
+  <figure id="hero">
+    <canvas role="img" aria-label="The board of Langton's ant from the slowest start in a 5×5 square: a large blue tangle with a straight red highway leaving its edge."></canvas>
+    <div class="play"></div>
+    <figcaption>Langton’s ant from the slowest start in a 5×5 square. <i class="b"></i>Before the highway, stronger colour is later. <i class="r"></i>The highway, which never ends.</figcaption>
+  </figure>
+</header>
+
+<nav aria-label="Index">
+  <a id="t-proofs" href="#proofs">Proofs</a>
+  <a id="t-projects" href="#projects">Other projects</a>
+  <a id="t-gallery" href="#gallery">Gallery</a>
+</nav>
+
+<section id="proofs">
+  <div class="top">
+    <div>
+      <p>Langton’s ant turns right on a white square and left on a black one, flips the square, and steps forward. Small starts usually end on a “highway”, a pattern that repeats every 104 moves.</p>
+      <p>Not every start does. In December 2026 <a href="https://github.com/404RubberDuck/langton-ant">Benjamin Gundersen</a> published one that never builds a highway, and smaller ones followed. The results below settle families of small starts, with the exact worst case for the 4×4 and 5×5 squares.</p>
+    </div>
+    <div class="bars">
+      <h2>Moves before the slowest start reaches the highway</h2>
+      <div><span>Blank board</span><b style="--w:2%">9,977</b></div>
+      <div><span>4×4 square</span><b style="--w:30.5%">152,597</b></div>
+      <div><span>5×5 square</span><b style="--w:70.3%">351,374</b></div>
+      <div><span>6×6 square</span><b style="--w:100%;--c:var(--pale)">500,148</b></div>
+      <small>6×6 is Kenichi Osaki’s GPU search. The Lean proof of it is unfinished.</small>
+    </div>
+  </div>
+  <ul class="list" id="proofList"></ul>
+</section>
+
+<section id="projects">
+  <ul class="list" id="projectList"></ul>
+</section>
+
+<section id="gallery">
+  <div class="try">
+    <div>
+      <h2>Try a 5×5 start</h2>
+      <p>Tap squares to colour them. Every start you can make here reaches the highway within 351,374 moves, and exactly that many is possible.</p>
+      <div id="grid" role="group" aria-label="5 by 5 start"></div>
+      <div class="row">
+        <button id="move" aria-pressed="false">Move the ant</button><button id="turn">Turn the ant</button>
+        <button id="rand">Random</button><button id="slow">Slowest</button><button id="clear">Clear</button>
+      </div>
+      <p id="res" aria-live="polite"></p>
+    </div>
+    <figure id="mine"><canvas role="img" aria-label="The board that your start produces"></canvas><div class="play"></div></figure>
+  </div>
+  <div class="intro">
+    <h2>Record starts</h2>
+    <p>The slowest start in each family, drawn by running the ant in your browser. “Within” counts squares from the ant in each direction, and only distances where the record grows are shown. Select a board to see it large and play it.</p>
+  </div>
+  <ul id="boards"></ul>
+</section>
+
+<footer>
+  <h2>Review and attribution</h2>
+  <div>
+    <p>This is an informal index. Treat everything here as unrefereed.</p>
+    <p>A Lean check covers the exact formal statement and nothing more. The exhaustive proofs use <code>native_decide</code>, so they also trust the Lean compiler. Searches in C and C++ rest on the programs being right. Each repository says what was checked, what wasn’t, and who got there first.</p>
+    <p>Much of the code and text was written with Claude (Anthropic). Corrections and missing credits are welcome as GitHub issues.</p>
+    <p>The layout follows Josh Miller’s <a href="https://josh150.github.io/">Wander</a> index.</p>
+  </div>
+</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="hd"><h3 id="dt"></h3><button id="close">Close</button></div>
+<canvas role="img" aria-labelledby="dt"></canvas><div class="play"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('en-US');
+const R='https://github.com/oliverboersma/',L=R+'langtons-ant-4x4/blob/main/';
+
+/* ---------- entries: [title, link, text, status class, status] ---------- */
+const proofs=[
+['Every 4×4 start builds the highway',L+'lean/README.md','If the ant and all black squares fit in a 4×4 square, the ant ends on the standard highway. That is 4,194,304 starts up to translation. All are on it within 152,597 moves, and one start needs every one of them.','lean','Lean proof, with native_decide'],
+['The same for 5×5, with the exact bound',L+'lean/README.md#the-55-theorem','All 3,355,443,200 starts in a 5×5 square reach the highway within 351,374 moves, and that bound is exact. A separate exhaustive C search found the same number first.','lean','Lean proof, with native_decide'],
+['Up to four black squares near the ant',L+'near/README.md','With at most four black squares, all within 10 of the ant in each direction, every start reaches the highway within 353,829 moves. That is 1,568,894,692 starts with the ant facing north, and the bound is exact.','lean','Lean proof, with native_decide'],
+['Steady speed forces a highway',L+'lean/README.md#steady-speed-forces-a-highway-for-every-turning-rule','For any ant whose rule is a word of right and left turns, started with finitely many coloured squares: either it ends on a highway, or its distance from the start is o(t). The theorem and the idea of the proof are T. S. McNamara’s.','lean','Lean proof, no computation, standard axioms only'],
+['Only first exits matter',L+'lean/Ant/Escape.lean','To settle an N×N square it is enough to check the states in which the ant has just left through the top. This holds for squares of every size, and the 5×5 proof rests on it.','lean','Lean proof, standard axioms only'],
+['Three black squares at any distance',L+'three-far/README.md','An independent check of Qunxing’s theorem: with at most three black squares anywhere, the highway starts within 730 R + 631,910 moves, where R is the largest coordinate of a black square.','','Exhaustive C++ computation, not a Lean proof'],
+['The blank board, written out',L+'PROOF.md','A short certificate that the ant on an empty board is on the highway after n moves exactly when n ≥ 9,977. The number was already known. The write-up settles why sources disagree by one.','','Checked by separate Python and C programs'],
+['The 6×6 square needs computers',L+'lean/HELP-6x6.md','The Lean proof is written, but it rests on 1,536 separate computations, about 2,000 core-hours in all. You can take any number of them; the guide says how.','open','Unfinished: 1 of 1,536 parts reported on 27 December 2026']];
+
+const bar=(t,v,c)=>`<div><span>${t}</span><b style="--w:${Math.max(0,v/6.78*100)}%;--c:var(--${c})">${v.toFixed(2).replace('-','−')}</b></div>`;
+const projects=[
+['Seen or thought?',R+'Vlm-Introspection','Plant a concept inside a vision-language model and ask about it. A direction built only from text about red is reported as seeing red once it sits on the image tokens. In this small model, where it is planted decides the answer, not where it came from.'+
+ `<div class="bars">${bar('Real image',6.78,'pale')+bar('From text',4.29,'blue')+bar('From images',3,'blue')+bar('Random',-.02,'blue')}<small>How much more the model says it sees the concept than others, in log-odds. The last three are vectors planted at image tokens, layer 4.</small></div>`,'','Pilot on SmolVLM-500M, 8 concepts'],
+['AI Hyperphantasia',R+'AI_Hyperphantasia','A reasoning loop modelled on how people with vivid mental imagery think: build a scene, look at it several ways, then search for a counterexample to the first impression. On all 256 syllogism forms the first impression is right for 152, and the full loop for all 256.','','Prototype with tests; the Claude backend hasn’t been run live'],
+['F-91W Bluetooth watch',R+'f-91w_BLS','A Casio F-91W rebuilt around a custom STM32WB55 mainboard, with heart rate and step counting on a flex board in the case back. The repository holds the firmware, companion tools and hardware snapshots.','open','In progress: the iOS app hasn’t been compiled yet'],
+['Imagination detector',R+'AI_Hyperphantasia/blob/main/docs/IMAGINATION_DETECTOR.md','Does a network answer questions about a scene by building the scene? It trains small transformers on hidden-order puzzles, then tests behaviour, representation and causation. It passes on two hand-built subjects where the answer is known.','open','Calibrated; results on trained networks not reported yet'],
+['Aurora forecast','https://oliverboersma.github.io/aurora/','Ranks the coming nights for seeing the northern lights in Alaska, from NOAA’s Kp forecast, the moon and the cloud forecast.','','Live page'],
+['chat-to-code',R+'claude_chat_to_code','Two small skills that move a claude.ai chat into Claude Code without losing the decisions, dead ends and final code.','','Working tool']];
+
+const li=([t,u,p,c,s])=>`<li><h3><a href="${u}">${t}</a></h3><div>${p}</div><p class="meta ${c}">${s}</p></li>`;
+$('#proofList').innerHTML=proofs.map(li).join('');
+$('#projectList').innerHTML=projects.map(li).join('');
+
+/* ---------- the ant: heading 0 N, 1 E, 2 S, 3 W; y grows north ---------- */
+const DX=[0,1,0,-1],DY=[1,0,-1,0],W=2048,O=1024,at=(x,y)=>(y+O)*W+x+O;
+const col=new Uint8Array(W*W);
+// least n after which position and heading repeat every 104 moves
+function onset(s){
+  col.fill(0);for(const[x,y]of s.black)col[at(x,y)]=1;
+  let[x,y]=s.ant,h=s.h||0;const H=[h];
+  while(Math.abs(x)<1000&&Math.abs(y)<1000){const i=at(x,y);h=(h+(col[i]?3:1))&3;col[i]^=1;x+=DX[h];y+=DY[h];H.push(h)}
+  let n=H.length-105;while(n>=0&&H[n]===H[n+104])n--;return n+1;
+}
+// frame that holds the whole run and a stretch of highway
+function frame(s){
+  col.fill(0);let a=1e9,b=-1e9,c=1e9,d=-1e9;const see=(x,y)=>{a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)};
+  for(const[x,y]of s.black){col[at(x,y)]=1;see(x,y)}
+  let[x,y]=s.ant,h=s.h||0,end=s.on;see(x,y);
+  for(let n=0;n<end;n++){const i=at(x,y);h=(h+(col[i]?3:1))&3;col[i]^=1;x+=DX[h];y+=DY[h];see(x,y);
+    if(n===s.on-1)end=s.on+104*Math.round(10+Math.max(b-a,d-c)*.2)}
+  const S=Math.max(b-a,d-c)+5;
+  return{S,x0:Math.floor((a+b-S)/2)+1,y0:Math.floor((c+d-S)/2)+1,end};
+}
+class Run{
+  constructor(s){this.s=s;Object.assign(this,frame(s));this.c=new Uint8Array(this.S**2);this.l=new Int32Array(this.S**2);this.reset()}
+  reset(){this.c.fill(0);this.l.fill(0);for(const[x,y]of this.s.black)this.c[this.i(x,y)]=1;[this.x,this.y]=this.s.ant;this.h=this.s.h||0;this.n=0}
+  i(x,y){return(y-this.y0)*this.S+x-this.x0}
+  to(n){if(n<this.n)this.reset();while(this.n<n){const i=this.i(this.x,this.y);this.h=(this.h+(this.c[i]?3:1))&3;this.c[i]^=1;this.l[i]=++this.n;this.x+=DX[this.h];this.y+=DY[this.h]}}
+  draw(cv){
+    const S=this.S,g=cv.getContext('2d'),P=pal();if(cv.width!==S)cv.width=cv.height=S;
+    const im=g.createImageData(S,S),D=im.data,on=this.s.on;
+    const put=(i,r,m)=>{const k=((S-1-Math.floor(i/S))*S+i%S)*4;for(let j=0;j<3;j++)D[k+j]=r[j]*m+P.bg[j]*(1-m);D[k+3]=255};
+    const mix=t=>P.pale.map((v,j)=>v+(P.blue[j]-v)*t);
+    for(let i=0;i<S*S;i++){const l=this.l[i];if(l)put(i,l>on?P.red:mix(l/on),this.c[i]?1:.42);else if(this.c[i])put(i,P.ink,1)}
+    if(this.n<this.end)put(this.i(this.x,this.y),P.red,1);
+    g.putImageData(im,0,0);
+  }
+}
+const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true});let P0;
+const pal=()=>P0||=Object.fromEntries(['bg','ink','blue','pale','red'].map(k=>{const e=document.createElement('i');e.style.color=`var(--${k})`;document.body.append(e);
+  probe.fillStyle=getComputedStyle(e).color;e.remove();probe.fillRect(0,0,1,1);return[k,[...probe.getImageData(0,0,1,1).data].slice(0,3)]}));
+
+/* ---------- player ---------- */
+const players=[];
+function player(box,id){
+  const cv=box.querySelector('canvas'),bar=box.querySelector('.play');
+  bar.innerHTML=`<button id="${id}-play">Play</button><input id="${id}-at" type="range" min="0" step="1" aria-label="Move number"><output for="${id}-at"></output>`;
+  const[b,r,o]=bar.children;let run,raf=0;
+  const show=()=>{r.value=run.n;o.textContent=fmt(run.n)+(run.n>=run.s.on?' moves, highway':' moves');run.draw(cv)};
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;b.textContent='Play'};
+  const p={stop,redraw:()=>run&&run.draw(cv),load(s){stop();run=new Run(s);run.to(run.end);r.max=run.end;show()}};
+  b.onclick=()=>{if(raf)return stop();if(run.n>=run.end)run.to(0);b.textContent='Pause';let last=performance.now();
+    const tick=t=>{const dt=Math.min(60,t-last);last=t;run.to(Math.min(run.end,run.n+Math.max(1,Math.round(run.end*dt/14000))));show();if(run.n<run.end)raf=requestAnimationFrame(tick);else stop()};
+    raf=requestAnimationFrame(tick)};
+  r.oninput=()=>{stop();run.to(+r.value);show()};
+  players.push(p);return p;
+}
+
+/* ---------- record starts ---------- */
+const box5=[[0,0],[0,1],[0,2],[1,0],[1,4],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3]];
+const B=(name,on,black,ant=[0,0])=>({name,on,black,ant});
+const boards=[
+B('Blank board',9977,[]),
+B('4×4 square',152597,[[-2,0],[-2,3],[-1,2],[0,1],[0,2],[0,3],[1,2]]),
+B('5×5 square',351374,box5),
+B('6×6 square, found by Kenichi Osaki',500148,[[0,0],[0,2],[1,1],[2,2],[2,5],[3,4],[4,3],[4,4],[4,5],[5,0],[5,1],[5,3],[5,4],[5,5]],[2,0]),
+...[[1,41983,[[0,0],[-1,1],[-1,-1],[0,1]]],[2,105903,[[-1,-2],[0,-2],[2,1],[-1,2]]],[3,147338,[[-1,1],[-3,-1],[-2,-3],[0,1]]],[4,149266,[[2,2],[-3,1],[-3,0],[-2,-4]]],[5,215129,[[-2,-3],[-1,-5],[1,-5],[3,4]]],[6,234881,[[0,3],[-2,2],[1,-4],[6,-6]]],[7,285906,[[-3,-4],[-1,-5],[-5,-7],[-6,-1]]],[9,346567,[[3,6],[6,7],[9,-8],[7,-8]]],[10,353829,[[-7,7],[8,-3],[9,-10],[-10,-10]]]].map(([r,n,b])=>B('Four squares within '+r,n,b)),
+B('Three squares, up to 178 away',761850,[[-149,-130],[-151,-141],[-178,-119]])];
+
+const hero=player($('#hero'),'hero');hero.load(boards[2]);
+const big=player($('#dlg'),'big'),dlg=$('#dlg');
+$('#close').onclick=()=>dlg.close();dlg.onclose=()=>big.stop();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+$('#boards').innerHTML=boards.map((b,i)=>`<li><button data-i="${i}"><canvas aria-hidden="true"></canvas><b>${b.name}</b><small>${fmt(b.on)} moves</small></button></li>`).join('');
+$('#boards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=boards[b.dataset.i];$('#dt').textContent=s.name;dlg.showModal();big.load(s)};
+let runs;
+function drawBoards(){const cs=document.querySelectorAll('#boards canvas');
+  if(runs)return runs.forEach((r,i)=>r.draw(cs[i]));
+  runs=[];const next=()=>{const i=runs.length;if(i===boards.length)return;const r=new Run(boards[i]);r.to(r.end);r.draw(cs[i]);runs.push(r);setTimeout(next)};next()}
+
+/* ---------- try a start ---------- */
+const mine=player($('#mine'),'mine');
+let st={c:[7,11,12,13,18],a:12,h:0},moving=false;
+const save=()=>st;
+function edit(){
+  $('#grid').innerHTML=[...Array(25)].map((_,k)=>`<button id="g${k}" data-k="${k}" class="${st.c.includes(k)?'on':''}" aria-label="Row ${(k/5|0)+1}, column ${k%5+1}, ${st.c.includes(k)?'black':'white'}${st.a===k?', ant':''}">${st.a===k?`<svg viewBox="0 0 10 10" style="transform:rotate(${st.h*90}deg)"><path d="M5 0 9.4 10 5 7.6.6 10z"/></svg>`:''}</button>`).join('');
+  $('#move').setAttribute('aria-pressed',moving);
+  const xy=k=>[k%5,4-(k/5|0)],s={black:st.c.map(xy),ant:xy(st.a),h:st.h};s.on=onset(s);
+  $('#res').textContent=s.on===351374?'351,374 moves to the highway. Nothing in a 5×5 square takes longer.':`${fmt(s.on)} moves to the highway, ${s.on<3514?"under 1":Math.round(s.on/3513.74)}% of the longest possible.`;
+  mine.load(s);
+}
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+  if(moving){st.a=k;moving=false}else st.c=st.c.includes(k)?st.c.filter(v=>v!==k):[...st.c,k];edit();$('#g'+k).focus()};
+$('#move').onclick=()=>{moving=!moving;$('#move').setAttribute('aria-pressed',moving)};
+$('#turn').onclick=()=>{st.h=(st.h+1)&3;edit()};
+$('#clear').onclick=()=>{st={c:[],a:12,h:0};edit()};
+$('#rand').onclick=()=>{st={c:[...Array(25).keys()].filter(()=>Math.random()<.5),a:Math.random()*25|0,h:Math.random()*4|0};edit()};
+$('#slow').onclick=()=>{st={c:box5.map(([x,y])=>(4-y)*5+x),a:20,h:0};edit()};
+
+/* ---------- tabs ---------- */
+const nav=$('nav'),tabs=[...nav.children],panels=tabs.map(t=>$(t.hash));
+nav.setAttribute('role','tablist');
+tabs.forEach((t,i)=>{t.setAttribute('role','tab');t.setAttribute('aria-controls',panels[i].id);panels[i].setAttribute('role','tabpanel');panels[i].setAttribute('aria-labelledby',t.id);
+  const go=()=>{history.replaceState(null,'',t.hash);pick()};
+  t.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go()};
+  t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=tabs[(i+d+tabs.length)%tabs.length];n.click();n.focus()}});
+let ready=false;
+function pick(){const k=Math.max(0,tabs.findIndex(t=>t.hash===location.hash));
+  tabs.forEach((t,i)=>{t.setAttribute('aria-selected',i===k);t.tabIndex=i===k?0:-1;panels[i].hidden=i!==k});
+  if(k===2&&!ready){ready=true;edit();drawBoards()}}
+addEventListener('hashchange',pick);
+
+/* ---------- theme changes and reloads ---------- */
+const repaint=()=>{P0=null;players.forEach(p=>p.redraw());if(runs)drawBoards()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);
+const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const hot=window.claude?.hot;hot?.snapshot?.(save);
+const start=d=>{if(d?.c)st=d;pick()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
