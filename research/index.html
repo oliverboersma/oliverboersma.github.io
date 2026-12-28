@@ -36,9 +36,14 @@ header .links{font-size:1rem}
 canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
 figcaption{color:var(--muted);margin-top:8px;max-width:46em}
 i.b,i.r{display:inline-block;width:.72em;height:.72em;margin-right:.3em;background:var(--blue)}i.r{background:var(--red)}
-.play{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
-.play input{flex:1 1 130px;height:44px;margin:0;accent-color:var(--blue)}
-output{font-variant-numeric:tabular-nums;color:var(--muted);min-width:9.5em}
+.play{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:2px 14px;margin-top:10px}
+.play button{padding:0}
+.play input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--fill:calc(11px + (100% - 22px)*var(--p,1));--turn:calc(11px + (100% - 22px)*.85)}
+.play input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,#0000 var(--fill),var(--rule) 0),linear-gradient(90deg,var(--blue) var(--turn),var(--red) 0)}
+.play input::-moz-range-track{height:6px;background:linear-gradient(90deg,#0000 var(--fill),var(--rule) 0),linear-gradient(90deg,var(--blue) var(--turn),var(--red) 0)}
+.play input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border:0;border-radius:0;background:var(--ink)}
+.play input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:0;background:var(--ink)}
+output{grid-column:2;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 button{min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
 button:hover{border-color:currentColor}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -221,15 +226,18 @@ const pal=()=>P0||=Object.fromEntries(['bg','ink','blue','pale','red'].map(k=>{c
 const players=[];
 function player(box,id){
   const cv=box.querySelector('canvas'),bar=box.querySelector('.play');
-  bar.innerHTML=`<button id="${id}-play">Play</button><input id="${id}-at" type="range" min="0" step="1" aria-label="Move number"><output for="${id}-at"></output>`;
-  const[b,r,o]=bar.children;let run,raf=0;
-  const show=()=>{r.value=run.n;o.textContent=fmt(run.n)+(run.n>=run.s.on?' moves, highway':' moves');run.draw(cv)};
+  bar.innerHTML=`<button id="${id}-play">Play</button><input id="${id}-at" type="range" min="0" max="2000" step="1" aria-label="Position in the run"><output for="${id}-at"></output>`;
+  const[b,r,o]=bar.children;let run,raf=0,pos=1;
+  // the highway is about 1% of the moves but gets the last 15% of the slider
+  const T=.85,move=q=>Math.round(q<=T?run.s.on*q/T:run.s.on+(run.end-run.s.on)*(q-T)/(1-T));
+  const go=q=>{pos=q;run.to(move(q));r.value=q*2000;r.style.setProperty('--p',q);
+    o.textContent=fmt(run.n)+(run.n>=run.s.on?' moves, highway':' moves');r.setAttribute('aria-valuetext',o.textContent);run.draw(cv)};
   const stop=()=>{cancelAnimationFrame(raf);raf=0;b.textContent='Play'};
-  const p={stop,redraw:()=>run&&run.draw(cv),load(s){stop();run=new Run(s);run.to(run.end);r.max=run.end;show()}};
-  b.onclick=()=>{if(raf)return stop();if(run.n>=run.end)run.to(0);b.textContent='Pause';let last=performance.now();
-    const tick=t=>{const dt=Math.min(60,t-last);last=t;run.to(Math.min(run.end,run.n+Math.max(1,Math.round(run.end*dt/14000))));show();if(run.n<run.end)raf=requestAnimationFrame(tick);else stop()};
+  const p={stop,redraw:()=>run&&run.draw(cv),load(s){stop();run=new Run(s);go(1)}};
+  b.onclick=()=>{if(raf)return stop();if(pos>=1)go(0);b.textContent='Pause';let last=performance.now();
+    const tick=t=>{const dt=Math.max(0,Math.min(60,t-last));last=t;go(Math.min(1,pos+dt/14000));if(pos<1)raf=requestAnimationFrame(tick);else stop()};
     raf=requestAnimationFrame(tick)};
-  r.oninput=()=>{stop();run.to(+r.value);show()};
+  r.oninput=()=>{stop();go(r.value/2000)};
   players.push(p);return p;
 }
 
